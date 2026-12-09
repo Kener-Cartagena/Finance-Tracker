@@ -1,122 +1,42 @@
-# 💰 Ledger — Finance Tracker Frontend
+# Ledger — Frontend
 
-> Modern fintech dashboard built with **React · Vite · TailwindCSS · Recharts**
+React 18 single-page application for the Ledger finance tracker, built with Vite, Tailwind CSS, Recharts and Axios. The UI is in Spanish.
 
----
+## Quick start
 
-## Tech Stack
+```bash
+npm install
+npm run dev        # → http://localhost:5174 (backend expected at http://localhost:8000)
+npm run build      # production build in dist/
+```
 
-| Tool | Purpose |
-|------|---------|
-| React 18 | UI library |
-| Vite | Build tool / dev server |
-| TailwindCSS | Utility-first styling |
-| Recharts | Charts (pie, bar, line) |
-| Axios | HTTP client with JWT interceptors |
-| React Router v6 | Client-side routing |
-| Lucide React | Icons |
-| DayJS | Date formatting |
+| Script | Port | Used by |
+|---|---|---|
+| `npm run dev` | 5174 | Local development |
+| `npm run ledger` | 3001 | The Windows launcher (`iniciar.vbs`), which talks to the backend on 8472 |
 
----
+`VITE_API_URL` (in `.env`) is the API base URL. Leave it empty to call `/api` on the same origin, which is what the Docker image does behind nginx.
 
-## Project Structure
+## Structure
 
 ```
 src/
-├── App.jsx                    ← root router
-├── main.jsx                   ← entry point
-├── index.css                  ← global styles + Tailwind layers
-│
-├── context/
-│   └── AuthContext.jsx        ← global auth state + hooks
-│
-├── services/                  ← all API logic (Axios calls)
-│   ├── api.js                 ← axios instance + JWT auto-refresh
-│   ├── authService.js
-│   ├── incomeService.js
-│   ├── expenseService.js
-│   ├── goalService.js
-│   ├── investmentService.js
-│   └── dashboardService.js
-│
-├── hooks/
-│   └── useApi.js              ← generic async fetching hook
-│
-├── utils/
-│   └── format.js              ← currency, date, color utilities
-│
-├── components/
-│   ├── layout/
-│   │   ├── AppLayout.jsx      ← protected route wrapper + sidebar
-│   │   ├── Sidebar.jsx        ← navigation sidebar
-│   │   └── PageHeader.jsx     ← reusable page title + action
-│   │
-│   ├── ui/                    ← reusable UI primitives
-│   │   ├── StatCard.jsx
-│   │   ├── Button.jsx
-│   │   ├── Input.jsx          ← Input, Select, Textarea
-│   │   ├── Modal.jsx
-│   │   ├── Badge.jsx          ← Badge, CategoryBadge
-│   │   ├── EmptyState.jsx
-│   │   └── Spinner.jsx
-│   │
-│   └── charts/
-│       ├── ExpensePieChart.jsx
-│       ├── MonthlyBarChart.jsx
-│       └── InvestmentDonut.jsx
-│
-└── pages/
-    ├── LoginPage.jsx
-    ├── RegisterPage.jsx
-    ├── DashboardPage.jsx      ← main overview
-    ├── IncomesPage.jsx
-    ├── ExpensesPage.jsx
-    ├── GoalsPage.jsx
-    └── InvestmentsPage.jsx
+  App.jsx          routes (SingleTabGuard → AuthProvider → protected AppLayout)
+  context/         AuthContext: user state, login / logout
+  services/        one Axios module per API area; api.js adds the JWT and refreshes it on 401
+  hooks/           useApi, useAccounts
+  utils/           currency (L / $), date and percent formatting
+  components/      layout/ (sidebar, page header), ui/ (primitives), charts/ (Recharts)
+  pages/           Dashboard, Plan, Accounts, Incomes, Expenses, Upcoming, Goals, Investments, Login, Register
 ```
 
----
+## Design system
 
-## Setup & Run
+Dark "obsidian" theme with emerald (income), rose (expenses), sky (investments) and amber (warnings). Fonts: DM Sans (UI), DM Serif Display (headings), JetBrains Mono (amounts). Tokens live in `tailwind.config.js`.
 
-```bash
-# 1. Install dependencies
-npm install
+## Documentation
 
-# 2. Configure environment
-cp .env.example .env
-# .env already points to http://localhost:8000 by default
-
-# 3. Make sure the Django backend is running on port 8000
-
-# 4. Start the dev server
-npm run dev
-# → http://localhost:3000
-```
-
-## Production Build
-
-```bash
-npm run build
-# Output in /dist — serve with nginx or any static host
-```
-
----
-
-## Design System
-
-The UI uses a dark **obsidian** theme with **emerald green** as the primary accent, inspired by modern fintech platforms.
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `obsidian-950` | `#08080f` | Page background |
-| `obsidian-900` | `#0f0f18` | Card background |
-| `emerald-500` | `#10b981` | Primary accent, income |
-| `rose-500` | `#f43f5e` | Danger, expenses |
-| `sky-500` | `#0ea5e9` | Investments |
-| `amber-500` | `#f59e0b` | Warnings |
-
-**Fonts:**
-- Display: *DM Serif Display* (headings)
-- Body: *DM Sans* (UI text)
-- Numbers: *JetBrains Mono* (currency amounts)
+- [Setup](../docs/SETUP.md)
+- [Architecture: frontend section](../docs/ARCHITECTURE.md#frontend)
+- [Authentication: token handling](../docs/AUTHENTICATION.md#frontend-handling)
+- [API reference](../docs/API.md)
