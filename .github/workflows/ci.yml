@@ -47,7 +47,16 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Install system deps (mysqlclient)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libmysqlclient-dev
+        # El runner ya trae MySQL y sus cabeceras. Actualizarlos con apt dispara el
+        # postinst de mysql-server, que falla (exit 100). Solo se instala si faltan,
+        # y --no-upgrade evita tocar los paquetes de MySQL ya presentes.
+        run: |
+          if pkg-config --exists mysqlclient; then
+            echo "mysqlclient $(pkg-config --modversion mysqlclient) ya instalado"
+          else
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends --no-upgrade pkg-config libmysqlclient-dev
+          fi
       - name: Install Python deps
         run: pip install -r requirements.txt
       - name: Django system check
